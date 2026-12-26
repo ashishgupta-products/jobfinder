@@ -1,6 +1,6 @@
-import { sqliteTable, text, integer, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { pgTable, text, integer, uniqueIndex } from "drizzle-orm/pg-core";
 
-export const users = sqliteTable("users", {
+export const users = pgTable("users", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
@@ -33,7 +33,7 @@ export const users = sqliteTable("users", {
   createdAt: text("created_at").notNull(),
 });
 
-export const roleProfiles = sqliteTable("role_profiles", {
+export const roleProfiles = pgTable("role_profiles", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()
@@ -62,7 +62,7 @@ export const roleProfiles = sqliteTable("role_profiles", {
   createdAt: text("created_at").notNull(),
 });
 
-export const jobs = sqliteTable(
+export const jobs = pgTable(
   "jobs",
   {
     id: text("id").primaryKey(),
@@ -104,7 +104,7 @@ export const jobs = sqliteTable(
   (table) => [uniqueIndex("jobs_user_external_idx").on(table.userId, table.externalKey)]
 );
 
-export const emailDrafts = sqliteTable("email_drafts", {
+export const emailDrafts = pgTable("email_drafts", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()
@@ -123,7 +123,7 @@ export const emailDrafts = sqliteTable("email_drafts", {
   updatedAt: text("updated_at").notNull(),
 });
 
-export const scanRuns = sqliteTable("scan_runs", {
+export const scanRuns = pgTable("scan_runs", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()
@@ -142,7 +142,7 @@ export const scanRuns = sqliteTable("scan_runs", {
   completedAt: text("completed_at"),
 });
 
-export const deliveryLogs = sqliteTable("delivery_logs", {
+export const deliveryLogs = pgTable("delivery_logs", {
   id: text("id").primaryKey(),
   userId: text("user_id")
     .notNull()

@@ -25,12 +25,12 @@ Open `http://localhost:3000`.
 
 This repository includes `vercel.json` with a daily cron job (`/api/cron/run` at `0 9 * * *`, compatible with Vercel Hobby & Pro plans).
 
-1. **Database (Turso libSQL — free tier):**
-   - Create a free database on [Turso](https://turso.tech) and copy your `DATABASE_URL` (`libsql://...`) and `DATABASE_AUTH_TOKEN`.
+1. **Database (Neon PostgreSQL — free tier):**
+   - Create a free database on [Neon](https://neon.tech) (or add **Neon Postgres** directly via Vercel Storage) and copy your `DATABASE_URL` (`postgresql://...?sslmode=require`).
 2. **Import to Vercel:**
    - Go to [vercel.com/new](https://vercel.com/new) and import `ashishgupta-products/jobfinder`.
    - Add **Environment Variables**:
-     - `DATABASE_URL` & `DATABASE_AUTH_TOKEN`
+     - `DATABASE_URL` (automatically injected if using Vercel Storage Neon, or paste from Neon)
      - `AUTH_SECRET` (random 32+ char string)
      - `CRON_SECRET` (random bearer secret; Vercel Cron sends `Authorization: Bearer <CRON_SECRET>` automatically)
      - `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET`

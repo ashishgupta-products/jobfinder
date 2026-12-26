@@ -1,7 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["imapflow", "nodemailer", "bcryptjs", "@libsql/client", "unpdf", "mammoth"],
+  serverExternalPackages: [
+    "imapflow",
+    "nodemailer",
+    "bcryptjs",
+    "pg",
+    "unpdf",
+    "mammoth",
+  ],
 };
 
 export default nextConfig;

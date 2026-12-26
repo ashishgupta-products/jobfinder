@@ -1,42 +1,43 @@
-import { createClient, type Client } from "@libsql/client";
-import { drizzle } from "drizzle-orm/libsql";
-import fs from "fs";
-import path from "path";
+import { Pool } from "pg";
+import { drizzle } from "drizzle-orm/node-postgres";
 import * as schema from "./schema";
 
-const dbUrl = process.env.DATABASE_URL || "file:./data/jobfinder.db";
+const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
 
-if (dbUrl.startsWith("file:")) {
-  const filePath = dbUrl.replace(/^file:/, "");
-  const dir = path.dirname(path.resolve(process.cwd(), filePath));
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-}
-
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 const globalForDb = globalThis as unknown as {
-  libsqlClient?: Client;
+  pgPool?: Pool;
   schemaInitialized?: Promise<void>;
   schemaVersion?: number;
 };
 
-export const client =
-  globalForDb.libsqlClient ??
-  createClient({
-    url: dbUrl,
-    authToken: process.env.DATABASE_AUTH_TOKEN || undefined,
+function createPool(): Pool {
+  if (!connectionString) {
+    throw new Error(
+      "DATABASE_URL (or POSTGRES_URL) is not set. Add your Neon PostgreSQL connection string to environment variables."
+    );
+  }
+  const needsSsl =
+    !connectionString.includes("localhost") && !connectionString.includes("127.0.0.1");
+  return new Pool({
+    connectionString,
+    ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
+    max: 5,
   });
-
-if (process.env.NODE_ENV !== "production") {
-  globalForDb.libsqlClient = client;
 }
 
-export const db = drizzle(client, { schema });
+export const pool: Pool =
+  globalForDb.pgPool ??
+  (connectionString ? createPool() : (null as unknown as Pool));
+
+if (process.env.NODE_ENV !== "production" && pool) {
+  globalForDb.pgPool = pool;
+}
+
+export const db = drizzle(pool, { schema });
 
 const INIT_STATEMENTS = [
-  `PRAGMA foreign_keys = ON;`,
   `CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -169,51 +170,29 @@ const INIT_STATEMENTS = [
   );`,
 ];
 
-const MIGRATION_STATEMENTS = [
-  `ALTER TABLE users ADD COLUMN years_experience TEXT DEFAULT '';`,
-  `ALTER TABLE users ADD COLUMN skills TEXT DEFAULT '';`,
-  `ALTER TABLE users ADD COLUMN availability TEXT DEFAULT '';`,
-  `ALTER TABLE users ADD COLUMN expected_salary TEXT DEFAULT '';`,
-  `ALTER TABLE users ADD COLUMN onboarding_completed INTEGER DEFAULT 0;`,
-  `ALTER TABLE role_profiles ADD COLUMN work_mode TEXT DEFAULT 'remote';`,
-  `ALTER TABLE role_profiles ADD COLUMN employment_type TEXT DEFAULT 'full_time';`,
-  `ALTER TABLE role_profiles ADD COLUMN experience_level TEXT DEFAULT 'any';`,
-  `ALTER TABLE role_profiles ADD COLUMN company_stage TEXT DEFAULT 'any';`,
-  `ALTER TABLE role_profiles ADD COLUMN min_salary TEXT DEFAULT '';`,
-  `ALTER TABLE users ADD COLUMN role TEXT DEFAULT 'user';`,
-  `ALTER TABLE users ADD COLUMN google_id TEXT DEFAULT '';`,
-  `ALTER TABLE users ADD COLUMN avatar_url TEXT DEFAULT '';`,
-  `ALTER TABLE users ADD COLUMN auth_provider TEXT DEFAULT 'email';`,
-  `ALTER TABLE role_profiles ADD COLUMN admin_approved INTEGER DEFAULT 0;`,
-];
-
 export async function ensureDb(): Promise<void> {
+  if (!pool) {
+    throw new Error(
+      "DATABASE_URL (or POSTGRES_URL) is not set. Add your Neon PostgreSQL connection string."
+    );
+  }
   if (!globalForDb.schemaInitialized || globalForDb.schemaVersion !== SCHEMA_VERSION) {
     globalForDb.schemaVersion = SCHEMA_VERSION;
     globalForDb.schemaInitialized = (async () => {
       for (const sql of INIT_STATEMENTS) {
-        await client.execute(sql);
+        await pool.query(sql);
       }
-      for (const sql of MIGRATION_STATEMENTS) {
-        try {
-          await client.execute(sql);
-        } catch {
-          // Column already exists
-        }
-      }
-      // Bootstrap: ensure the earliest registered user is admin if no admin exists yet
       try {
-        const adminCheck = await client.execute(
-          `SELECT COUNT(*) as cnt FROM users WHERE role = 'admin'`
+        const adminCheck = await pool.query(
+          `SELECT COUNT(id)::int AS cnt FROM users WHERE role = 'admin'`
         );
-        const cnt = Number((adminCheck.rows[0] as { cnt?: number })?.cnt ?? 0);
+        const cnt = Number(adminCheck.rows[0]?.cnt ?? 0);
         if (cnt === 0) {
-          await client.execute(
+          await pool.query(
             `UPDATE users SET role = 'admin' WHERE id = (SELECT id FROM users ORDER BY created_at ASC LIMIT 1)`
           );
         }
-        // Ensure admin-owned role profiles are approved automatically
-        await client.execute(
+        await pool.query(
           `UPDATE role_profiles SET admin_approved = 1 WHERE user_id IN (SELECT id FROM users WHERE role = 'admin')`
         );
       } catch {
