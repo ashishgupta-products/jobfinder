@@ -1,0 +1,40 @@
+{
+  "name": "jobfinder-radar",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "vitest run",
+    "db:push": "drizzle-kit push"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.14.0",
+    "bcryptjs": "^2.4.3",
+    "cheerio": "^1.0.0",
+    "drizzle-orm": "^0.39.3",
+    "imapflow": "^1.0.175",
+    "jose": "^6.0.8",
+    "lucide-react": "^0.475.0",
+    "mammoth": "^1.13.1",
+    "next": "^15.3.0",
+    "nodemailer": "^6.10.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "unpdf": "^3.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.8",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.13.4",
+    "@types/nodemailer": "^6.4.17",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "drizzle-kit": "^0.30.4",
+    "tailwindcss": "^4.0.8",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.6"
+  }
+}

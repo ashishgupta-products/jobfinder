@@ -1,0 +1,18 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci
+    build:
+      commands:
+        - env | grep -E '^(DATABASE_URL|DATABASE_AUTH_TOKEN|AUTH_SECRET|CRON_SECRET|COOKIE_SECURE|GOOGLE_CLIENT_ID|GOOGLE_CLIENT_SECRET|NEXT_PUBLIC_APP_URL|ADMIN_EMAILS|RESEND_API_KEY|OPENAI_API_KEY|GEMINI_API_KEY|TAVILY_API_KEY|HUNTER_API_KEY)=' >> .env.production || true
+        - npm run build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
+      - .next/cache/**/*
