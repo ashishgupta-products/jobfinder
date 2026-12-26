@@ -21,6 +21,24 @@ npm run dev
 
 Open `http://localhost:3000`.
 
+## Deploying on Vercel (Recommended)
+
+This repository includes `vercel.json` with a daily cron job (`/api/cron/run` at `0 9 * * *`, compatible with Vercel Hobby & Pro plans).
+
+1. **Database (Turso libSQL — free tier):**
+   - Create a free database on [Turso](https://turso.tech) and copy your `DATABASE_URL` (`libsql://...`) and `DATABASE_AUTH_TOKEN`.
+2. **Import to Vercel:**
+   - Go to [vercel.com/new](https://vercel.com/new) and import `ashishgupta-products/jobfinder`.
+   - Add **Environment Variables**:
+     - `DATABASE_URL` & `DATABASE_AUTH_TOKEN`
+     - `AUTH_SECRET` (random 32+ char string)
+     - `CRON_SECRET` (random bearer secret; Vercel Cron sends `Authorization: Bearer <CRON_SECRET>` automatically)
+     - `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET`
+     - `NEXT_PUBLIC_APP_URL` (`https://<your-project>.vercel.app`)
+     - `COOKIE_SECURE="true"`
+3. **Google OAuth Redirect URI:**
+   - In Google Cloud Console → **Credentials → JobFinder Local**, add `https://<your-project>.vercel.app/api/auth/google/callback` under **Authorized redirect URIs** and `https://<your-project>.vercel.app` under **Authorized JavaScript origins**.
+
 ## Deploying on AWS Amplify (WEB_COMPUTE)
 
 This repository includes `amplify.yml` configured for Next.js SSR on AWS Amplify.
