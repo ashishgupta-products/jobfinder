@@ -20,7 +20,7 @@ export default async function DashboardLayout({
         userRole={user.role ?? "user"}
       />
       <main className="flex-1 min-w-0 px-4 py-6 sm:px-8 lg:py-8">
-        <div className="mx-auto max-w-6xl">{children}</div>
+        <div className="mx-auto max-w-7xl">{children}</div>
       </main>
     </div>
   );
